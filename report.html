@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HazardSnap - Report Issue</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        background: '#0a0f1c',
+                        card: '#111827',
+                        primary: '#10b981', // Emerald 500
+                        'primary-hover': '#059669',
+                        border: '#1f2937',
+                        input: '#1f2937'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: theme('colors.background');
+            color: white;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Custom Dropdown styling */
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2em;
+        }
+
+        /* Drag and drop hover state */
+        .drag-active {
+            border-color: theme('colors.primary');
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2 cursor-pointer">
+                    <div class="text-primary flex items-center justify-center">
+                        <i data-lucide="triangle-alert" class="w-7 h-7 fill-primary/20"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight">HazardSnap</span>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-sm font-medium text-gray-400 hover:text-white transition-colors">Home</a>
+                    <a href="report.html" class="text-sm font-medium text-primary transition-colors">Report Issue</a>
+                    <a href="track.html" class="text-sm font-medium text-gray-400 hover:text-white transition-colors">Track Complaint</a>
+                    <a href="view.html" class="text-sm font-medium text-gray-400 hover:text-white transition-colors">View Complaints</a>
+                </div>
+
+                <!-- Theme Toggle & Mobile Menu
+                <div class="flex items-center gap-4">
+                    <button id="themeToggle" class="text-gray-400 hover:text-white transition-colors p-2 rounded-full hover:bg-gray-800">
+                        <i id="themeIcon" data-lucide="sun" class="w-5 h-5"></i>
+                    </button>
+                    <button class="md:hidden text-gray-400 hover:text-white">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div> -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex flex-col items-center pt-16 pb-24 px-4 sm:px-6 lg:px-8">
+        
+        <!-- Hero Section -->
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
+                Report Road Hazards.<br/>
+                <span class="text-primary">Save Lives.</span>
+            </h1>
+            <p class="text-gray-400 text-lg md:text-xl leading-relaxed">
+                Submit road issues quickly and help improve safety. Your reports go directly to local authorities for fast resolution.
+            </p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="w-full max-w-2xl bg-card border border-border rounded-2xl p-6 md:p-8 shadow-2xl">
+            <form id="reportForm" class="space-y-8">
+                
+                <!-- Photo Upload Section -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-medium text-gray-200">Photo of the Hazard</label>
+                    <div id="dropzone" class="border-2 border-dashed border-gray-600 rounded-xl p-10 text-center cursor-pointer hover:border-gray-500 transition-colors group bg-input/30">
+                        <input type="file" id="fileUpload" class="hidden" accept="image/*">
+                        <div class="flex flex-col items-center justify-center space-y-3">
+                            <div class="p-3 bg-gray-800 rounded-full group-hover:scale-110 transition-transform duration-200">
+                                <i data-lucide="cloud-upload" class="w-6 h-6 text-gray-400"></i>
+                            </div>
+                            <div class="text-sm text-gray-200 font-medium">
+                                <span class="text-primary hover:underline">Click to upload</span> or drag & drop
+                            </div>
+                            <p class="text-xs text-gray-500">SVG, PNG, JPG or GIF (max. 10MB)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Details -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-medium text-gray-200">Location Details</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i data-lucide="map-pin" class="h-5 w-5 text-gray-400"></i>
+                        </div>
+                        <input type="text" 
+                            class="block w-full pl-11 pr-24 py-3.5 bg-input border border-border rounded-xl text-gray-100 placeholder-gray-500 focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all outline-none" 
+                            placeholder="Street name, landmark, or coordinates...">
+                        <div class="absolute inset-y-0 right-2 flex items-center">
+                            <button type="button" class="text-primary hover:text-primary-hover text-sm font-medium px-3 py-1.5 rounded-lg hover:bg-primary/10 transition-colors flex items-center gap-1.5">
+                                Locate Me
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Type of Issue -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-medium text-gray-200">Type of Issue</label>
+                    <select class="block w-full px-4 py-3.5 bg-input border border-border rounded-xl text-gray-100 focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all outline-none cursor-pointer">
+                        <option value="" disabled selected hidden>Select the type of hazard...</option>
+                        <option value="pothole">Pothole</option>
+                        <option value="streetlight">Broken Streetlight</option>
+                        <option value="signage">Damaged Signage</option>
+                        <option value="debris">Road Debris</option>
+                        <option value="water">Waterlogging</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <!-- Severity Level -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <label class="block text-sm font-medium text-gray-200">Severity Level</label>
+                        <span class="text-xs text-gray-500">Optional</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button type="button" class="severity-btn py-3 px-4 rounded-xl border border-border bg-input/50 text-gray-400 hover:bg-input transition-all flex items-center justify-center gap-2 font-medium" data-level="low">
+                            <i data-lucide="plus" class="w-4 h-4 btn-icon"></i> Low
+                        </button>
+                        <button type="button" class="severity-btn py-3 px-4 rounded-xl border border-primary bg-primary text-background transition-all flex items-center justify-center gap-2 font-medium shadow-[0_0_15px_rgba(16,185,129,0.3)]" data-level="medium">
+                            Medium
+                        </button>
+                        <button type="button" class="severity-btn py-3 px-4 rounded-xl border border-border bg-input/50 text-gray-400 hover:bg-input transition-all flex items-center justify-center gap-2 font-medium" data-level="high">
+                            <i data-lucide="plus" class="w-4 h-4 btn-icon"></i> High
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-primary hover:bg-primary-hover text-background font-bold text-lg py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.25)] hover:shadow-[0_0_25px_rgba(16,185,129,0.4)] flex justify-center items-center gap-2">
+                        Submit Report
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </main>
+
+    <!-- Custom Toast Notification (Hidden by default) -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-gray-800 text-white px-6 py-4 rounded-xl shadow-2xl transform translate-y-[200%] opacity-0 transition-all duration-300 flex items-center gap-3 border border-gray-700 z-50">
+        <div class="bg-primary/20 p-1 rounded-full">
+            <i data-lucide="check-circle-2" class="w-6 h-6 text-primary"></i>
+        </div>
+        <div>
+            <h4 class="font-medium text-sm">Report Submitted!</h4>
+            <p class="text-xs text-gray-400">Thank you for keeping the roads safe.</p>
+        </div>
+    </div>
+
+    <!-- Scripts for Interactivity -->
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // --- File Upload Logic ---
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileUpload');
+
+        dropzone.addEventListener('click', () => fileInput.click());
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('drag-active');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('drag-active');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('drag-active');
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                updateDropzoneText(e.dataTransfer.files[0].name);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                updateDropzoneText(e.target.files[0].name);
+            }
+        });
+
+        function updateDropzoneText(filename) {
+            const textContainer = dropzone.querySelector('.text-sm');
+            textContainer.innerHTML = `<span class="text-primary font-medium">Selected:</span> ${filename}`;
+        }
+
+
+        // --- Severity Segmented Buttons Logic ---
+        const severityBtns = document.querySelectorAll('.severity-btn');
+        
+        severityBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Reset all buttons
+                severityBtns.forEach(b => {
+                    b.className = 'severity-btn py-3 px-4 rounded-xl border border-border bg-input/50 text-gray-400 hover:bg-input transition-all flex items-center justify-center gap-2 font-medium';
+                    b.style.boxShadow = 'none';
+                    // Re-add the plus icon if it doesn't exist (except for the active one later)
+                    if (!b.querySelector('.btn-icon')) {
+                        b.insertAdjacentHTML('afterbegin', '<i data-lucide="plus" class="w-4 h-4 btn-icon"></i>');
+                    }
+                });
+
+                // Set Active button classes
+                btn.className = 'severity-btn py-3 px-4 rounded-xl border border-primary bg-primary text-background transition-all flex items-center justify-center gap-2 font-medium shadow-[0_0_15px_rgba(16,185,129,0.3)]';
+                
+                // Remove plus icon from active button
+                const icon = btn.querySelector('.btn-icon');
+                if (icon) icon.remove();
+
+                // Re-initialize lucide icons for any dynamically added plus icons
+                lucide.createIcons();
+            });
+        });
+
+
+        // --- Form Submission Logic (Dummy) ---
+        const form = document.getElementById('reportForm');
+        const toast = document.getElementById('toast');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault(); // Prevent page reload
+            
+            // Change button to loading state
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Submitting...';
+            lucide.createIcons();
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-80', 'cursor-not-allowed');
+
+            // Simulate API Call
+            setTimeout(() => {
+                // Show Toast Notification
+                toast.classList.remove('translate-y-[200%]', 'opacity-0');
+                
+                // Reset Form and Button
+                form.reset();
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-80', 'cursor-not-allowed');
+                
+                // Reset Dropzone UI
+                dropzone.querySelector('.text-sm').innerHTML = `<span class="text-primary hover:underline">Click to upload</span> or drag & drop`;
+
+                // Hide Toast after 3 seconds
+                setTimeout(() => {
+                    toast.classList.add('translate-y-[200%]', 'opacity-0');
+                }, 3500);
+
+            }, 1500);
+        });
+
+        // --- Theme Toggle Logic ---
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const htmlElement = document.documentElement;
+
+        // Check for saved theme preference, otherwise use system preference
+        if (localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && !window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlElement.classList.remove('dark');
+            themeIcon.setAttribute('data-lucide', 'moon');
+        } else {
+            htmlElement.classList.add('dark');
+            themeIcon.setAttribute('data-lucide', 'sun');
+        }
+        lucide.createIcons();
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            
+            if (htmlElement.classList.contains('dark')) {
+                localStorage.setItem('theme', 'dark');
+                themeIcon.setAttribute('data-lucide', 'sun');
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeIcon.setAttribute('data-lucide', 'moon');
+            }
+            
+            // Re-render the icon
+            lucide.createIcons();
+        });
+
+    </script>
+</body>
+</html>

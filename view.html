@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HazardSnap - View Complaints</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#10b981', // Emerald 500
+                        'primary-hover': '#059669',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Custom Dropdown styling */
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2em;
+        }
+
+        /* Card Image Hover Effect */
+        .complaint-card:hover .card-img {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gray-50 dark:bg-[#0a0f1c] text-gray-900 dark:text-white transition-colors duration-300">
+
+    <!-- Navbar -->
+    <nav class="border-b border-gray-200 dark:border-gray-800 bg-white/95 dark:bg-[#0a0f1c]/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:supports-[backdrop-filter]:bg-[#0a0f1c]/60 sticky top-0 z-50 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2 cursor-pointer">
+                    <div class="text-primary flex items-center justify-center">
+                        <i data-lucide="triangle-alert" class="w-7 h-7 fill-primary/20"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight">HazardSnap</span>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">Home</a>
+                    <a href="report.html" class="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">Report Issue</a>
+                    <a href="track.html" class="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">Track Complaint</a>
+                    <!-- Active State -->
+                    <a href="view.html" class="text-sm font-medium text-primary transition-colors">View Complaints</a>
+                </div>
+
+                <!-- Theme Toggle & Mobile Menu -->
+                <div class="flex items-center gap-4">
+                    <button id="themeToggle" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                        <i id="themeIcon" data-lucide="sun" class="w-5 h-5"></i>
+                    </button>
+                    <button class="md:hidden text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex flex-col pt-10 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        
+        <!-- 1️⃣ Page Header -->
+        <div class="w-full mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold tracking-tight mb-2">View Complaints</h1>
+            <p class="text-gray-600 dark:text-gray-400 text-base md:text-lg">
+                Browse all reported road hazards in your area.
+            </p>
+        </div>
+
+        <!-- 2️⃣ Search + Filter Bar -->
+        <div class="w-full bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-800 rounded-2xl p-4 shadow-sm mb-8 flex flex-col md:flex-row gap-4 transition-colors duration-300">
+            <!-- Search -->
+            <div class="relative flex-grow">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i data-lucide="search" class="h-5 w-5 text-gray-400"></i>
+                </div>
+                <input type="text" id="searchInput" 
+                    class="block w-full pl-11 pr-4 py-3 bg-gray-50 dark:bg-[#1f2937] border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-gray-100 placeholder-gray-500 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all" 
+                    placeholder="Search by location or ID...">
+            </div>
+            
+            <!-- Filters & Sort -->
+            <div class="flex flex-col sm:flex-row gap-4 md:w-auto">
+                <select id="typeFilter" class="block w-full sm:w-48 px-4 py-3 bg-gray-50 dark:bg-[#1f2937] border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none cursor-pointer transition-all">
+                    <option value="all">All Types</option>
+                    <option value="pothole">Pothole</option>
+                    <option value="broken_road">Broken Road</option>
+                    <option value="water_logging">Water Logging</option>
+                </select>
+
+                <select id="sortFilter" class="block w-full sm:w-48 px-4 py-3 bg-gray-50 dark:bg-[#1f2937] border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none cursor-pointer transition-all">
+                    <option value="latest">Sort: Latest First</option>
+                    <option value="severity">Sort: Highest Severity</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 3️⃣ & 5️⃣ Complaint Grid (Cards) -->
+        <div id="complaintsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- Card 1 (Under Inspection) -->
+            <div class="complaint-card bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group cursor-pointer" data-type="pothole">
+                <div class="relative h-48 w-full overflow-hidden bg-gray-200 dark:bg-gray-800">
+                    <!-- 4️⃣ Status Badge - Floating on image -->
+                    <div class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/80 dark:text-blue-300 backdrop-blur-sm border border-blue-200/50 flex items-center gap-1.5 shadow-lg">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Under Inspection
+                    </div>
+                    <!-- Severity indicator -->
+                    <div class="absolute top-3 right-3 z-10 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded shadow-lg uppercase tracking-wider">High</div>
+                    <img src="https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&q=80&w=800" alt="Pothole" class="card-img object-cover w-full h-full transition-transform duration-500">
+                </div>
+                <div class="p-5 flex-grow flex flex-col">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white">Severe Pothole</h3>
+                        <span class="text-xs font-mono text-gray-500 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">#4821</span>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm flex items-start gap-2 mb-4">
+                        <i data-lucide="map-pin" class="w-4 h-4 mt-0.5 shrink-0 text-primary"></i>
+                        MG Road, near City Metro Station, Pune
+                    </p>
+                    <div class="mt-auto pt-4 border-t border-gray-100 dark:border-gray-800 flex items-center text-xs text-gray-500 dark:text-gray-400">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 mr-1.5"></i> Reported 2 hours ago
+                    </div>
+                </div>
+            </div>
+
+            
+            <!-- Card 3 (Repair Scheduled) -->
+            <div class="complaint-card bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group cursor-pointer" data-type="broken_road">
+                <div class="relative h-48 w-full overflow-hidden bg-gray-200 dark:bg-gray-800">
+                    <div class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-800 dark:bg-orange-900/80 dark:text-orange-300 backdrop-blur-sm border border-orange-200/50 flex items-center gap-1.5 shadow-lg">
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> Repair Scheduled
+                    </div>
+                    <div class="absolute top-3 right-3 z-10 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded shadow-lg uppercase tracking-wider">High</div>
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHRpQPT4GUX1uoK2BYJdgG9-00yyFxjQRTmjWACqj6ww&s&ec=121644689" alt="Broken Road" class="card-img object-cover w-full h-full transition-transform duration-500">
+                </div>
+                <div class="p-5 flex-grow flex flex-col">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white">Broken Road</h3>
+                        <span class="text-xs font-mono text-gray-500 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">#4790</span>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm flex items-start gap-2 mb-4">
+                        <i data-lucide="map-pin" class="w-4 h-4 mt-0.5 shrink-0 text-primary"></i>
+                        Kalyani Nagar Bridge entrance
+                    </p>
+                    <div class="mt-auto pt-4 border-t border-gray-100 dark:border-gray-800 flex items-center text-xs text-gray-500 dark:text-gray-400">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 mr-1.5"></i> Reported 1 day ago
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4 (Resolved) -->
+            <div class="complaint-card bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group cursor-pointer" data-type="pothole">
+                <div class="relative h-48 w-full overflow-hidden bg-gray-200 dark:bg-gray-800">
+                    <div class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800 dark:bg-green-900/80 dark:text-green-300 backdrop-blur-sm border border-green-200/50 flex items-center gap-1.5 shadow-lg">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Resolved
+                    </div>
+                    <!-- No severity pill for resolved issues, keeps UI clean -->
+                    <img src="https://cdn.shopify.com/s/files/1/0274/7288/7913/files/MicrosoftTeams-image_32.jpg?v=1705315718" alt="Pothole Fixed" class="card-img object-cover w-full h-full transition-transform duration-500 opacity-60"> <!-- Lower opacity to show it's done -->
+                </div>
+                <div class="p-5 flex-grow flex flex-col opacity-80">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white line-through decoration-gray-500">Small Pothole</h3>
+                        <span class="text-xs font-mono text-gray-500 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">#4652</span>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm flex items-start gap-2 mb-4">
+                        <i data-lucide="map-pin" class="w-4 h-4 mt-0.5 shrink-0 text-primary"></i>
+                        Viman Nagar, Lane 5
+                    </p>
+                    <div class="mt-auto pt-4 border-t border-gray-100 dark:border-gray-800 flex items-center text-xs text-green-600 dark:text-green-500 font-medium">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 mr-1.5"></i> Fixed on Apr 19
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 6️⃣ Empty State (Hidden by default) -->
+        <div id="emptyState" class="hidden flex flex-col items-center justify-center py-20 px-4 text-center">
+            <div class="bg-gray-100 dark:bg-gray-800/50 p-6 rounded-full mb-6">
+                <i data-lucide="search-x" class="w-12 h-12 text-gray-400"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">No complaints found</h3>
+            <p class="text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+                We couldn't find any issues matching your search criteria. Try adjusting your filters.
+            </p>
+            <button onclick="document.getElementById('searchInput').value=''; document.getElementById('typeFilter').value='all'; filterCards();" class="mt-6 text-primary hover:text-primary-hover font-medium underline underline-offset-4">
+                Clear all filters
+            </button>
+        </div>
+
+        <!-- 7️⃣ Pagination / Load More -->
+        <div class="mt-12 flex justify-center" id="loadMoreContainer">
+            <button class="bg-transparent border-2 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-primary hover:text-primary dark:hover:border-primary font-medium py-3 px-8 rounded-xl transition-all flex items-center gap-2 group">
+                Load More
+                <i data-lucide="chevron-down" class="w-4 h-4 group-hover:translate-y-1 transition-transform"></i>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // --- Theme Toggle Logic ---
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const htmlElement = document.documentElement;
+
+        if (localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && !window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlElement.classList.remove('dark');
+            themeIcon.setAttribute('data-lucide', 'moon');
+        } else {
+            htmlElement.classList.add('dark');
+            themeIcon.setAttribute('data-lucide', 'sun');
+        }
+        lucide.createIcons();
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            if (htmlElement.classList.contains('dark')) {
+                localStorage.setItem('theme', 'dark');
+                themeIcon.setAttribute('data-lucide', 'sun');
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeIcon.setAttribute('data-lucide', 'moon');
+            }
+            lucide.createIcons();
+        });
+
+        // --- Search and Filter Logic ---
+        const searchInput = document.getElementById('searchInput');
+        const typeFilter = document.getElementById('typeFilter');
+        const cards = document.querySelectorAll('.complaint-card');
+        const emptyState = document.getElementById('emptyState');
+        const complaintsGrid = document.getElementById('complaintsGrid');
+        const loadMoreContainer = document.getElementById('loadMoreContainer');
+
+        function filterCards() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const filterType = typeFilter.value;
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                const type = card.getAttribute('data-type');
+                
+                const matchesSearch = text.includes(searchTerm);
+                const matchesType = filterType === 'all' || type === filterType;
+
+                if (matchesSearch && matchesType) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Handle Empty State
+            if (visibleCount === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                complaintsGrid.classList.add('hidden');
+                loadMoreContainer.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+                complaintsGrid.classList.remove('hidden');
+                loadMoreContainer.classList.remove('hidden');
+            }
+        }
+
+        // Attach event listeners for live filtering
+        searchInput.addEventListener('input', filterCards);
+        typeFilter.addEventListener('change', filterCards);
+
+    </script>
+</body>
+</html>

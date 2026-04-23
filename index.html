@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HazardSnap</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<header class="nav">
+  <h1 class="logo">HazardSnap</h1>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="report.html">Report</a>
+    <a href="track.html">Track</a>
+    <a href="view.html">View</a>
+  </nav>
+
+  <button id="themeToggle" class="toggle">
+    <i id="themeIcon" data-lucide="moon"></i>
+  </button>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+
+  <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExYmh5c2o1MTVuZ3VyMmc4Znk2aDZmeXd1d2g2eXRydXgya3FwZmd3biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3rgXBrLlZ6uqtuUK5i/giphy.gif" class="hero-bg">
+
+  <div class="overlay"></div>
+
+  <div class="hero-content">
+<h1 class="hero-title">
+  Report Road Hazards.<br>
+  <span class="gradient-text">Save Lives.</span>
+</h1>
+
+    <p>
+      Instantly report road issues and track their resolution in real time.
+    </p>
+
+    <!-- <div class="buttons">
+      <button class="primary"> <a href="report.html"></a>Report Issue</button>
+      <button class="secondary"><a href="track.html"></a>Track Complaint</button>
+    </div> -->
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+
+  <h2>How It Works</h2>
+  <p class="sub">Simple. Fast. Effective.</p>
+
+  <div class="cards">
+
+    <div class="card">
+      <div class="icon"><i data-lucide="map-pin"></i></div>
+      <h3>Easy Reporting</h3>
+      <p>Upload and mark location instantly.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon"><i data-lucide="activity"></i></div>
+      <h3>Real-Time Tracking</h3>
+      <p>Track complaint status step-by-step.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon"><i data-lucide="zap"></i></div>
+      <h3>Smart Assignment</h3>
+      <p>Auto-routed to responsible authorities.</p>
+    </div>
+
+  </div>
+
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HazardSnap - Track Complaint</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#10b981', // Emerald 500
+                        'primary-hover': '#059669',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Smooth fade-in for the results section */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gray-50 dark:bg-[#0a0f1c] text-gray-900 dark:text-white transition-colors duration-300">
+
+    <!-- Navbar -->
+    <nav class="border-b border-gray-200 dark:border-gray-800 bg-white/95 dark:bg-[#0a0f1c]/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:supports-[backdrop-filter]:bg-[#0a0f1c]/60 sticky top-0 z-50 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2 cursor-pointer">
+                    <div class="text-primary flex items-center justify-center">
+                        <i data-lucide="triangle-alert" class="w-7 h-7 fill-primary/20"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight">HazardSnap</span>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">Home</a>
+                    <a href="report.html" class="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">Report Issue</a>
+                    <!-- Active State on Track Complaint -->
+                    <a href="track.html" class="text-sm font-medium text-primary transition-colors">Track Complaint</a>
+                    <a href="view.html" class="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">View Complaints</a>
+                </div>
+
+                <!-- Theme Toggle & Mobile Menu -->
+                <div class="flex items-center gap-4">
+                    <button id="themeToggle" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                        <i id="themeIcon" data-lucide="sun" class="w-5 h-5"></i>
+                    </button>
+                    <button class="md:hidden text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex flex-col items-center pt-12 pb-24 px-4 sm:px-6 lg:px-8 w-full max-w-4xl mx-auto">
+        
+        <!-- Header Section -->
+        <div class="text-center w-full mb-10">
+            <h1 class="text-3xl md:text-4xl font-bold tracking-tight mb-3">Track Complaint Status</h1>
+            <p class="text-gray-600 dark:text-gray-400 text-base md:text-lg transition-colors duration-300">
+                Enter your unique complaint ID to get real-time updates on your report.
+            </p>
+        </div>
+
+        <!-- Search Input Section -->
+        <div class="w-full bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-lg dark:shadow-xl transition-colors duration-300 mb-8 relative z-10">
+            <form id="trackForm" class="flex flex-col sm:flex-row gap-4">
+                <div class="relative flex-grow">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i data-lucide="search" class="h-5 w-5 text-gray-400"></i>
+                    </div>
+                    <input type="text" id="complaintId" 
+                        class="block w-full pl-11 pr-4 py-3.5 bg-gray-50 dark:bg-[#1f2937] border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-gray-100 placeholder-gray-500 focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all outline-none" 
+                        placeholder="e.g. HZ-2026-9842" required>
+                </div>
+                <button type="submit" id="trackBtn" class="bg-primary hover:bg-primary-hover text-white font-bold text-lg py-3.5 px-8 rounded-xl transition-all shadow-[0_0_15px_rgba(16,185,129,0.2)] hover:shadow-[0_0_20px_rgba(16,185,129,0.3)] flex justify-center items-center gap-2 whitespace-nowrap min-w-[140px]">
+                    Track Issue
+                </button>
+            </form>
+        </div>
+
+        <!-- Result Section (Initially Hidden) -->
+        <div id="resultSection" class="hidden w-full bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-800 rounded-2xl p-6 md:p-8 shadow-xl dark:shadow-2xl transition-colors duration-300 relative z-0">
+            
+            <!-- Result Header -->
+            <div class="flex flex-wrap justify-between items-start gap-4 border-b border-gray-200 dark:border-gray-800 pb-6 mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                        Complaint #<span id="displayId" class="text-primary"></span>
+                    </h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Submitted on <span class="font-medium text-gray-700 dark:text-gray-300">April 21, 2026</span></p>
+                </div>
+                
+                <!-- Status Badge -->
+                <div class="px-4 py-1.5 rounded-full text-sm font-bold bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-500 border border-yellow-200 dark:border-yellow-800/50 flex items-center gap-2">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-yellow-500"></span>
+                    </span>
+                    Under Inspection
+                </div>
+            </div>
+
+            <!-- Details Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10 bg-gray-50 dark:bg-gray-800/40 rounded-xl p-5 border border-gray-100 dark:border-gray-800">
+                <div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold mb-1">Issue Type</p>
+                    <p class="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="triangle-alert" class="w-4 h-4 text-primary"></i> Severe Pothole
+                    </p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold mb-1">Location</p>
+                    <p class="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-primary"></i> MG Road, near City Metro Station
+                    </p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold mb-1">Assigned Authority</p>
+                    <p class="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="building-2" class="w-4 h-4 text-primary"></i> Municipal Corporation (PWD Dept)
+                    </p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold mb-1">Estimated Resolution</p>
+                    <p class="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="calendar-clock" class="w-4 h-4 text-primary"></i> Within 48 Hours
+                    </p>
+                </div>
+            </div>
+
+            <!-- Timeline / Stepper -->
+            <div class="mt-8">
+                <h3 class="text-lg font-semibold mb-6">Resolution Timeline</h3>
+                
+                <div class="relative">
+                    <!-- Background Line (Desktop) -->
+                    <div class="hidden md:block absolute top-5 left-8 right-8 h-0.5 bg-gray-200 dark:bg-gray-700" style="z-index: 0;"></div>
+                    <!-- Background Line (Mobile) -->
+                    <div class="md:hidden absolute top-5 bottom-5 left-5 w-0.5 bg-gray-200 dark:bg-gray-700" style="z-index: 0;"></div>
+
+                    <ul class="relative flex flex-col md:flex-row justify-between space-y-8 md:space-y-0 z-10">
+                        
+                        <!-- Step 1: Submitted -->
+                        <li class="flex md:flex-col items-center gap-4 md:gap-0 relative">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-[0_0_0_6px_rgba(255,255,255,1)] dark:shadow-[0_0_0_6px_#111827]">
+                                <i data-lucide="check" class="w-5 h-5"></i>
+                            </div>
+                            <div class="md:text-center md:mt-3">
+                                <p class="text-sm font-bold text-gray-900 dark:text-white">Submitted</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Apr 21, 09:30 AM</p>
+                            </div>
+                        </li>
+
+                        <!-- Step 2: Assigned -->
+                        <li class="flex md:flex-col items-center gap-4 md:gap-0 relative">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-[0_0_0_6px_rgba(255,255,255,1)] dark:shadow-[0_0_0_6px_#111827]">
+                                <i data-lucide="check" class="w-5 h-5"></i>
+                            </div>
+                            <div class="md:text-center md:mt-3">
+                                <p class="text-sm font-bold text-gray-900 dark:text-white">Assigned</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Apr 21, 11:15 AM</p>
+                            </div>
+                        </li>
+
+                        <!-- Step 3: Inspection (Active) -->
+                        <li class="flex md:flex-col items-center gap-4 md:gap-0 relative">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-yellow-500 ring-2 ring-yellow-500 ring-offset-4 ring-offset-white dark:ring-offset-[#111827] shadow-[0_0_15px_rgba(234,179,8,0.4)]">
+                                <i data-lucide="search" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <div class="md:text-center md:mt-3">
+                                <p class="text-sm font-bold text-primary">Inspection</p>
+                                <p class="text-xs font-medium text-primary mt-0.5">Currently Active</p>
+                            </div>
+                        </li>
+
+                        <!-- Step 4: Resolved (Pending) -->
+                        <li class="flex md:flex-col items-center gap-4 md:gap-0 relative opacity-50">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700 text-gray-500 shadow-[0_0_0_6px_rgba(255,255,255,1)] dark:shadow-[0_0_0_6px_#111827]">
+                                <i data-lucide="wrench" class="w-5 h-5"></i>
+                            </div>
+                            <div class="md:text-center md:mt-3">
+                                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Resolved</p>
+                                <p class="text-xs text-gray-400 mt-0.5">Pending</p>
+                            </div>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // --- Theme Toggle Logic ---
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const htmlElement = document.documentElement;
+
+        if (localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && !window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlElement.classList.remove('dark');
+            themeIcon.setAttribute('data-lucide', 'moon');
+        } else {
+            htmlElement.classList.add('dark');
+            themeIcon.setAttribute('data-lucide', 'sun');
+        }
+        lucide.createIcons();
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            if (htmlElement.classList.contains('dark')) {
+                localStorage.setItem('theme', 'dark');
+                themeIcon.setAttribute('data-lucide', 'sun');
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeIcon.setAttribute('data-lucide', 'moon');
+            }
+            lucide.createIcons();
+        });
+
+        // --- Form Search Logic ---
+        const trackForm = document.getElementById('trackForm');
+        const trackBtn = document.getElementById('trackBtn');
+        const resultSection = document.getElementById('resultSection');
+        const inputId = document.getElementById('complaintId');
+        const displayId = document.getElementById('displayId');
+
+        trackForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Set loading state
+            const originalText = trackBtn.innerHTML;
+            trackBtn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Searching...';
+            lucide.createIcons();
+            trackBtn.disabled = true;
+            trackBtn.classList.add('opacity-80', 'cursor-not-allowed');
+
+            // Hide result section if it was already showing a previous result
+            resultSection.classList.add('hidden');
+            resultSection.classList.remove('animate-fade-in');
+
+            // Simulate API call delay
+            setTimeout(() => {
+                // Restore button
+                trackBtn.innerHTML = originalText;
+                trackBtn.disabled = false;
+                trackBtn.classList.remove('opacity-80', 'cursor-not-allowed');
+
+                // Update UI with entered ID
+                displayId.textContent = inputId.value.toUpperCase();
+
+                // Show result section with animation
+                resultSection.classList.remove('hidden');
+                resultSection.classList.add('animate-fade-in');
+            }, 1200);
+        });
+    </script>
+</body>
+</html>
